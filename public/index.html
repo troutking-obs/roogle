@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ROOGLE</title>
+<style>
+body {
+  margin:0;
+  font-family:monospace;
+  background:#050014;
+  color:#00ffe1;
+}
+#lock {
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#ff2fd0,#00ffe1);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+#lock h1 { font-size:64px; color:black; }
+#lock input {
+  font-size:24px;
+  padding:12px;
+}
+#ui { display:none; }
+#bar {
+  display:flex;
+  gap:8px;
+  padding:10px;
+  background:#120026;
+}
+iframe {
+  width:100%;
+  height:calc(100vh - 60px);
+  border:none;
+}
+button,input {
+  background:black;
+  color:#00ffe1;
+  border:1px solid #ff2fd0;
+  padding:6px;
+}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <h1>ENTER PASSWORD</h1>
+  <input type="password" id="pw">
+</div>
+
+<div id="ui">
+  <div id="bar">
+    <button onclick="newTab()">+</button>
+    <button onclick="back()">◀</button>
+    <button onclick="forward()">▶</button>
+    <input id="url" placeholder="https://">
+    <button onclick="go()">GO</button>
+  </div>
+  <iframe id="view"></iframe>
+</div>
+
+<script>
+const PASSWORD = "BIRD33";
+let history = [], index = -1;
+
+document.getElementById("pw").onkeydown = e => {
+  if (e.key === "Enter" && e.target.value === PASSWORD) {
+    document.getElementById("lock").style.display="none";
+    document.getElementById("ui").style.display="block";
+  }
+};
+
+async function go(u){
+  const url = u || urlInput.value;
+  history = history.slice(0, ++index);
+  history.push(url);
+  const r = await fetch("/proxy",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({url})
+  });
+  view.srcdoc = await r.text();
+}
+function back(){ if(index>0) go(history[--index]); }
+function forward(){ if(index<history.length-1) go(history[++index]); }
+function newTab(){ view.srcdoc=""; urlInput.value=""; }
+
+const view=document.getElementById("view");
+const urlInput=document.getElementById("url");
+</script>
+</body>
+</html>
